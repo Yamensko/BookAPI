@@ -1,0 +1,25 @@
+@BookAPI_HostAddress = http://localhost:5015
+
+POST https://localhost:7016/api/books
+Content-Type: application/json
+
+{
+  "name": "Dune",
+  "author": "Frank Herbert",
+  "barcode": "123"
+}
+
+###
+
+PUT https://localhost:7016/api/books/3
+content-type: application/json
+{
+  "id": 3,
+  "name": "Dune",
+  "author": "Frank Herbert",
+  "genre": "Science Fiction"
+}
+
+###
+
+DELETE https://localhost:7016/api/books/3
