@@ -11,15 +11,16 @@ Content-Type: application/json
 
 ###
 
-PUT https://localhost:7016/api/books/3
+PUT https://localhost:7016/api/books/8
 content-type: application/json
 {
   "id": 3,
   "name": "Dune",
   "author": "Frank Herbert",
-  "genre": "Science Fiction"
+  "genre": "Science Fiction",
+  "barcode":"123"
 }
 
 ###
 
-DELETE https://localhost:7016/api/books/3
+DELETE https://localhost:7016/api/books/7

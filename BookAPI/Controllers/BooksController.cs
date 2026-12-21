@@ -1,6 +1,7 @@
 ﻿using BookAPI.Data;
 using BookAPI.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookAPI.Controllers
 {
@@ -15,23 +16,23 @@ namespace BookAPI.Controllers
             _context = context;
         }
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task <IActionResult> GetAll()
         {
-            return Ok(_context.Books.ToList());
+            return Ok(await _context.Books.ToListAsync());
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task <IActionResult> GetById(int id)
         {
-            var book = _context.Books.Find(id);
+            var book = await _context.Books.FindAsync(id);
             if (book == null) return NotFound();
             return Ok(book);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, Book updated)
+        public async Task <IActionResult> Update(int id, Book updated)
         {
-            var existingBook = _context.Books.Find(id);
+            var existingBook = await _context.Books.FindAsync(id);
                 if (existingBook == null) return NotFound();
                     existingBook.Name = updated.Name;
                     existingBook.Author = updated.Author;
@@ -40,26 +41,26 @@ namespace BookAPI.Controllers
                     existingBook.YearPublished = updated.YearPublished;
                     existingBook.Barcode = updated.Barcode;
                     existingBook.IsAvailable = updated.IsAvailable;
-                    _context.SaveChanges();
+                    await _context.SaveChangesAsync();
                 return Ok(existingBook);
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task <IActionResult> Delete(int id)
         {
-            var book = _context.Books.Find(id);
+            var book = await _context.Books.FindAsync(id);
             if (book == null) return NotFound();
             _context.Books.Remove(book);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         [HttpPost]
-        public IActionResult Create(Book book)
+        public async Task<IActionResult> Create(Book book)
         {
-            if(_context.Books.Any(b => b.Barcode == book.Barcode)) return Conflict("A book with the same barcode already exists.");
+            if( await _context.Books.AnyAsync(b => b.Barcode == book.Barcode)) return Conflict("A book with the same barcode already exists.");
             _context.Books.Add(book);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return Ok(book);
         }
     }
