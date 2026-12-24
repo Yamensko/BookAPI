@@ -9,12 +9,24 @@
 }
 else
 {
-    <ul>
+    <table class="table">
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Author</th>
+        </tr>
+        
+    </thead>
+    <tbody>
         @foreach(var book in books)
         {
-            <li>@book.Name by @book.Author</li>
+            <tr>
+                <td>@book.Name</td>
+                <td>@book.Author</td>
+            </tr>
         }
-    </ul>
+    </tbody>
+    </table>
 }
 
 @code {
