@@ -1,0 +1,28 @@
+﻿@page "/books"
+@inject IHttpClientFactory HttpClientFactory
+@using BookWeb.Models
+
+<h3>Books</h3>
+@if(books == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @foreach(var book in books)
+        {
+            <li>@book.Name by @book.Author</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Book>? books;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        books = await httpClient.GetFromJsonAsync<List<Book>>("api/books");
+    }
+}
