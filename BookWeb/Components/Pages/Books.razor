@@ -24,7 +24,7 @@ else
                 <td>@book.Name</td>
                 <td>@book.Author</td>
                 <td>
-                    <a href="/bookcreate/@book.Id" class="btn btn-secondary btn-sm">Edit</a>
+                    <a href="/bookedit/@book.Id" class="btn btn-secondary btn-sm">Edit</a>
                     <button class="btn btn-danger btn-sm" @onclick="() => DeleteBook(book.Id)">Delete</button>
                 </td>
             </tr>

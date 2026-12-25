@@ -1,6 +1,15 @@
 ﻿@page "/bookcreate"
+@page "/bookedit/{BookId:int}"
 
-<h3>Add book</h3>
+
+@if (BookId.HasValue)
+{
+    <h3>Edit book</h3>
+}
+else
+{
+    <h3>Add book</h3>
+}
 
 <EditForm Model="book" OnValidSubmit="SaveBook">
     <DataAnnotationsValidator />
@@ -47,12 +56,32 @@
 @code {
 
     private string? errorMessage;
+    [Parameter]
+    public int? BookId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (BookId.HasValue)
+        {
+            var httpClient = HttpClientFactory.CreateClient("BookApi");
+            book = await httpClient.GetFromJsonAsync<Book>($"api/books/{BookId}") ?? new Book();
+        }
+    }
 
     private Book book = new Book();
     private async Task SaveBook()
     {
         var httpClient = HttpClientFactory.CreateClient("BookApi");
-        var response = await httpClient.PostAsJsonAsync("api/books", book);
+        HttpResponseMessage response;
+
+        if (BookId.HasValue)
+        {
+            response = await httpClient.PutAsJsonAsync($"api/books/{BookId}", book);
+        }
+        else
+        {
+            response = await httpClient.PostAsJsonAsync("api/books", book);
+        }
         if (response.IsSuccessStatusCode)
         {
             NavigationManager.NavigateTo("/books");
