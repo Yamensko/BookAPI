@@ -13,6 +13,7 @@ else
         <tr>
             <th>Book</th>
             <th>Author</th>
+            <th>Actions</th>
         </tr>
         
     </thead>
@@ -22,6 +23,10 @@ else
             <tr>
                 <td>@book.Name</td>
                 <td>@book.Author</td>
+                <td>
+                    <a href="/bookcreate/@book.Id" class="btn btn-secondary btn-sm">Edit</a>
+                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteBook(book.Id)">Delete</button>
+                </td>
             </tr>
         }
     </tbody>
@@ -35,5 +40,20 @@ else
     {
         var httpClient = HttpClientFactory.CreateClient("BookApi");
         books = await httpClient.GetFromJsonAsync<List<Book>>("api/books");
+    }
+
+    private async Task DeleteBook(int bookId)
+    {
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        var response = await httpClient.DeleteAsync($"api/books/{bookId}");
+        if (response.IsSuccessStatusCode)
+        {
+            books = books?.Where(b => b.Id != bookId).ToList();
+        }
+        else
+        {
+            // Handle error
+            Console.WriteLine($"Error deleting book: {response.ReasonPhrase}");
+        }
     }
 }
