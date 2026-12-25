@@ -1,0 +1,66 @@
+﻿@page "/bookcreate"
+
+<h3>Add book</h3>
+
+<EditForm Model="book" OnValidSubmit="SaveBook">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Name</label>
+        <InputText class="form-control" @bind-Value="book.Name" />
+    </div>
+
+    <div class="mb-3">
+        <label>Author</label>
+        <InputText class="form-control" @bind-Value="book.Author" />
+    </div>
+
+    <div class="mb-3">
+        <label>Description</label>
+        <InputText class="form-control" @bind-Value="book.Description" />
+    </div>
+
+    <div class="mb-3">
+        <label>Genre</label>
+        <InputText class="form-control" @bind-Value="book.Genre" />
+    </div>
+
+    <div class="mb-3">
+        <label>Year published</label>
+        <InputNumber class="form-control" @bind-Value="book.YearPublished" />
+    </div>
+
+    <div class="mb-3">
+        <label>Barcode</label>
+        <InputText class="form-control" @bind-Value="book.Barcode" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</EditForm>
+
+@if (errorMessage != null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+
+@code {
+
+    private string? errorMessage;
+
+    private Book book = new Book();
+    private async Task SaveBook()
+    {
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        var response = await httpClient.PostAsJsonAsync("api/books", book);
+        if (response.IsSuccessStatusCode)
+        {
+            NavigationManager.NavigateTo("/books");
+        }
+        else
+        {
+            errorMessage = "Could not save the book. Status: " + response.StatusCode;
+        }
+    }
+
+}

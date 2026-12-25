@@ -1,8 +1,7 @@
 ﻿@page "/books"
-@inject IHttpClientFactory HttpClientFactory
-@using BookWeb.Models
 
 <h3>Books</h3>
+<a href="/bookcreate" class="btn btn-primary mb-3">Add Book</a>
 @if(books == null)
 {
     <p>Loading...</p>
