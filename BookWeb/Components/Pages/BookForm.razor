@@ -31,7 +31,16 @@ else
     </div>
 
     <div class="mb-3">
-        <label>Genre</label>
+        <label>Genres</label>
+        @foreach (var genre in genres)
+        {
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="genre-@(genre.Id)"
+                       checked="@book.Genres.Any(g => g.Id == genre.Id)"
+                       @onchange="() => ToggleGenre(genre)" />
+                <label class="form-check-label" for="genre-@(genre.Id)">@genre.Name</label>
+            </div>
+        }
     </div>
 
     <div class="mb-3">
@@ -40,8 +49,8 @@ else
     </div>
 
     <div class="mb-3">
-        <label>Barcode</label>
-        <InputText class="form-control" @bind-Value="book.Barcode" />
+        <label>ISBN</label>
+        <InputText class="form-control" @bind-Value="book.Isbn" />
     </div>
 
     <button type="submit" class="btn btn-primary">Save</button>
@@ -57,38 +66,72 @@ else
     private string? errorMessage;
     [Parameter]
     public int? BookId { get; set; }
+    private List<Genre> genres = new ();
 
     protected override async Task OnInitializedAsync()
     {
-        if (BookId.HasValue)
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
         {
-            var httpClient = HttpClientFactory.CreateClient("BookApi");
-            book = await httpClient.GetFromJsonAsync<Book>($"api/books/{BookId}") ?? new Book();
+            genres = await httpClient.GetFromJsonAsync<List<Genre>>("api/genres") ?? new List<Genre>();
+            if (BookId.HasValue)
+            {
+                book = await httpClient.GetFromJsonAsync<Book>($"api/books/{BookId}") ?? new Book();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load the data from the API.";
         }
     }
 
     private Book book = new Book();
-    private async Task SaveBook()
-    {
-        var httpClient = HttpClientFactory.CreateClient("BookApi");
-        HttpResponseMessage response;
 
-        if (BookId.HasValue)
+    private void ToggleGenre(Genre genre)
+    {
+        var selected = book.Genres.FirstOrDefault(g => g.Id == genre.Id);
+        if (selected == null)
         {
-            response = await httpClient.PutAsJsonAsync($"api/books/{BookId}", book);
+            book.Genres.Add(genre);
         }
         else
         {
-            response = await httpClient.PostAsJsonAsync("api/books", book);
-        }
-        if (response.IsSuccessStatusCode)
-        {
-            NavigationManager.NavigateTo("/books");
-        }
-        else
-        {
-            errorMessage = "Could not save the book. Status: " + response.StatusCode;
+            book.Genres.Remove(selected);
         }
     }
 
+    private async Task SaveBook()
+    {
+        errorMessage = null;
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
+        {
+            HttpResponseMessage response;
+            if (BookId.HasValue)
+            {
+                response = await httpClient.PutAsJsonAsync($"api/books/{BookId}", book);
+            }
+            else
+            {
+                response = await httpClient.PostAsJsonAsync("api/books", book);
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                NavigationManager.NavigateTo("/books");
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                errorMessage = await response.Content.ReadAsStringAsync();
+            }
+            else
+            {
+                errorMessage = "Could not save the book. Status: " + response.StatusCode;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not reach the API. The book was not saved.";
+        }
+    }
 }

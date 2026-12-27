@@ -15,11 +15,10 @@ namespace BookShared.Models
         [Required]
         public string Author { get; set; }
         public string? Description { get; set; }
-        public int? GenreId { get; set; }
-        public Genre? Genre { get; set; }
+        public List<Genre> Genres { get; set; } = new();
         public int YearPublished { get; set; }
         [Required]
-        public string Barcode { get; set; }
+        public string Isbn { get; set; }
         public bool IsAvailable { get; set; } = true;
     }
 }

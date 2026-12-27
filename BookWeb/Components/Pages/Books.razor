@@ -2,9 +2,18 @@
 
 <h3>Books</h3>
 <a href="/bookcreate" class="btn btn-primary mb-3">Add Book</a>
-@if(books == null)
+
+@if (errorMessage != null)
 {
-    <p>Loading...</p>
+    <p class="text-danger">@errorMessage</p>
+}
+
+@if (books == null)
+{
+    if (errorMessage == null)
+    {
+        <p>Loading...</p>
+    }
 }
 else
 {
@@ -13,6 +22,7 @@ else
         <tr>
             <th>Book</th>
             <th>Author</th>
+            <th>Genres</th>
             <th>Actions</th>
         </tr>
         
@@ -23,6 +33,7 @@ else
             <tr>
                 <td>@book.Name</td>
                 <td>@book.Author</td>
+                <td>@string.Join(", ", book.Genres.Select(g => g.Name))</td>
                 <td>
                     <a href="/bookedit/@book.Id" class="btn btn-secondary btn-sm">Edit</a>
                     <button class="btn btn-danger btn-sm" @onclick="() => DeleteBook(book.Id)">Delete</button>
@@ -35,25 +46,40 @@ else
 
 @code {
     private List<Book>? books;
+    private string? errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
         var httpClient = HttpClientFactory.CreateClient("BookApi");
-        books = await httpClient.GetFromJsonAsync<List<Book>>("api/books");
+        try
+        {
+            books = await httpClient.GetFromJsonAsync<List<Book>>("api/books");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load the books from the API.";
+        }
     }
 
     private async Task DeleteBook(int bookId)
     {
+        errorMessage = null;
         var httpClient = HttpClientFactory.CreateClient("BookApi");
-        var response = await httpClient.DeleteAsync($"api/books/{bookId}");
-        if (response.IsSuccessStatusCode)
+        try
         {
-            books = books?.Where(b => b.Id != bookId).ToList();
+            var response = await httpClient.DeleteAsync($"api/books/{bookId}");
+            if (response.IsSuccessStatusCode)
+            {
+                books = books?.Where(b => b.Id != bookId).ToList();
+            }
+            else
+            {
+                errorMessage = "Could not delete the book. Status: " + response.StatusCode;
+            }
         }
-        else
+        catch (HttpRequestException)
         {
-            // Handle error
-            Console.WriteLine($"Error deleting book: {response.ReasonPhrase}");
+            errorMessage = "Could not reach the API. The book was not deleted.";
         }
     }
 }

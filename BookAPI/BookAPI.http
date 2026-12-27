@@ -6,7 +6,7 @@ Content-Type: application/json
 {
   "name": "Dune",
   "author": "Frank Herbert",
-  "barcode": "123"
+  "isbn": "123"
 }
 
 ###
@@ -17,8 +17,8 @@ content-type: application/json
   "id": 3,
   "name": "Dune",
   "author": "Frank Herbert",
-  "genre": "Science Fiction",
-  "barcode":"123"
+  "genres": [ { "id": 1, "name": "Science Fiction" } ],
+  "isbn":"123"
 }
 
 ###
