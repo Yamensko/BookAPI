@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using BookAPI.Models;
+using BookShared.Models;
 
 namespace BookAPI.Data
 {

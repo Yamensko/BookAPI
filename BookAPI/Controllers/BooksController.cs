@@ -1,5 +1,5 @@
 ﻿using BookAPI.Data;
-using BookAPI.Models;
+using BookShared.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
