@@ -15,7 +15,8 @@ namespace BookShared.Models
         [Required]
         public string Author { get; set; }
         public string? Description { get; set; }
-        public string? Genre { get; set; }
+        public int? GenreId { get; set; }
+        public Genre? Genre { get; set; }
         public int YearPublished { get; set; }
         [Required]
         public string Barcode { get; set; }
