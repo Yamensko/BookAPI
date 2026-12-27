@@ -12,6 +12,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddHttpClient("OpenLibrary", client =>
+{
+    client.BaseAddress = new Uri("https://openlibrary.org/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("BookAPI/1.0 (https://github.com/Yamensko)");
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
