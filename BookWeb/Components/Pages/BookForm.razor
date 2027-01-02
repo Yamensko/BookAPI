@@ -152,11 +152,12 @@ else
         {
             return;
         }
+        book.Isbn = book.Isbn.Replace("-", "").Replace(" ", "");
         var httpClient = HttpClientFactory.CreateClient("BookApi");
         isLookingUp = true;
         try
         {
-            var results = await httpClient.GetFromJsonAsync<List<BookSearchResult>>($"api/search?q={book.Isbn}");
+            var results = await httpClient.GetFromJsonAsync<List<BookSearchResult>>($"api/search?q={Uri.EscapeDataString(book.Isbn)}");
             var found = results?.FirstOrDefault();
             if (found == null)
             {

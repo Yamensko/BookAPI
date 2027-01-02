@@ -42,7 +42,10 @@ else if (searchResults.Count > 0)
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">@book.Title</h5>
                         <p class="card-text">by @book.Author</p>
-                        <p class="card-text">Year Published: @book.Year</p>
+                        @if(book.Year != null)
+                        {
+                            <p class="card-text">Year Published: @book.Year</p>
+                        }
                         <p class="card-text">ISBN: @book.Isbn</p>
                         @if (book.InLibrary)
                         {
@@ -72,13 +75,14 @@ else if (hasSearched && errorMessage == null)
     private bool hasSearched = false;
     private async Task SearchBooks()
     {
+        addMessage = null;
+        searchResults.Clear();
         if (string.IsNullOrWhiteSpace(searchText) || searchText.Trim().Length < 3)
         {
             errorMessage = "Please type a search term with at least 3 characters.";
             return;
         }
         isLoading = true;
-        searchResults.Clear();
         errorMessage = null;
         var httpClient = HttpClientFactory.CreateClient("BookApi");
         try
