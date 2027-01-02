@@ -24,7 +24,7 @@ else
         {
             <div class="col" @key="book.Id">
                 <div class="card h-100">
-                    <img src="https://covers.openlibrary.org/b/isbn/@book.Isbn-L.jpg?default=false" alt="@book.Name" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" class="card-img-top" style="height: 300px; object-fit: contain;" />
+                    <img src="@(book.CoverUrl ?? $"https://covers.openlibrary.org/b/isbn/{book.Isbn}-L.jpg?default=false")" alt="@book.Name" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" class="card-img-top" style="height: 300px; object-fit: contain;" />
                     <div class="card-img-top align-items-center justify-content-center" style="height: 300px; background-color: #f0f0f0; display: none;">
                         <span>No Cover</span>
                     </div>

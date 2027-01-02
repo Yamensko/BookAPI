@@ -20,5 +20,6 @@ namespace BookShared.Models
         [Required]
         public string Isbn { get; set; }
         public bool IsAvailable { get; set; } = true;
+        public string? CoverUrl { get; set; }
     }
 }
