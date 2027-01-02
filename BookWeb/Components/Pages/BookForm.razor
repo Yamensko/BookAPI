@@ -53,7 +53,7 @@ else
         <label>ISBN</label>
         <div class="input-group">
             <InputText class="form-control" @bind-Value="book.Isbn" />
-            <button class="btn btn-outline-primary" type="Button" @onclick="lookUpIsbn">Look Up</button>
+            <button disabled="@isLookingUp" class="btn btn-outline-primary" type="Button" @onclick="lookUpIsbn">@(isLookingUp ? "Looking up..." : "Look Up")</button>
         </div>
         @if (lookUpMessage != null)
         {
@@ -73,6 +73,7 @@ else
 
     private string? errorMessage;
     private string? lookUpMessage;
+    private bool isLookingUp;
     [Parameter]
     public int? BookId { get; set; }
     private List<Genre> genres = new ();
@@ -152,6 +153,7 @@ else
             return;
         }
         var httpClient = HttpClientFactory.CreateClient("BookApi");
+        isLookingUp = true;
         try
         {
             var results = await httpClient.GetFromJsonAsync<List<BookSearchResult>>($"api/search?q={book.Isbn}");
@@ -169,6 +171,10 @@ else
         {
             logger.LogError(e, "Isbn lookup failed for {Isbn}", book.Isbn);
             lookUpMessage = "Could not reach the book service. Please try again.";
+        }
+        finally
+        {
+            isLookingUp = false;
         }
     }
 }
