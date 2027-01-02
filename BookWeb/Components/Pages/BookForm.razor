@@ -1,5 +1,6 @@
 ﻿@page "/bookcreate"
 @page "/bookedit/{BookId:int}"
+@inject ILogger<BookForm> logger
 
 
 @if (BookId.HasValue)
@@ -50,7 +51,14 @@ else
 
     <div class="mb-3">
         <label>ISBN</label>
-        <InputText class="form-control" @bind-Value="book.Isbn" />
+        <div class="input-group">
+            <InputText class="form-control" @bind-Value="book.Isbn" />
+            <button class="btn btn-outline-primary" type="Button" @onclick="lookUpIsbn">Look Up</button>
+        </div>
+        @if (lookUpMessage != null)
+        {
+           <p class="text-danger">@lookUpMessage</p>
+        }
     </div>
 
     <button type="submit" class="btn btn-primary">Save</button>
@@ -64,6 +72,7 @@ else
 @code {
 
     private string? errorMessage;
+    private string? lookUpMessage;
     [Parameter]
     public int? BookId { get; set; }
     private List<Genre> genres = new ();
@@ -132,6 +141,34 @@ else
         catch (HttpRequestException)
         {
             errorMessage = "Could not reach the API. The book was not saved.";
+        }
+    }
+
+    private async Task lookUpIsbn()
+    {
+        lookUpMessage = null;
+        if(string.IsNullOrWhiteSpace(book.Isbn))
+        {
+            return;
+        }
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
+        {
+            var results = await httpClient.GetFromJsonAsync<List<BookSearchResult>>($"api/search?q={book.Isbn}");
+            var found = results?.FirstOrDefault();
+            if (found == null)
+            {
+                lookUpMessage = "No book found for this ISBN";
+                return;
+            }
+            book.Name = found.Title;
+            book.Author = found.Author ?? book.Author;
+            book.YearPublished = found.Year ?? book.YearPublished;
+        }
+        catch (HttpRequestException e)
+        {
+            logger.LogError(e, "Isbn lookup failed for {Isbn}", book.Isbn);
+            lookUpMessage = "Could not reach the book service. Please try again.";
         }
     }
 }

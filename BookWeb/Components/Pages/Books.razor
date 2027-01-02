@@ -17,31 +17,30 @@
 }
 else
 {
-    <table class="table">
-    <thead>
-        <tr>
-            <th>Book</th>
-            <th>Author</th>
-            <th>Genres</th>
-            <th>Actions</th>
-        </tr>
-        
-    </thead>
-    <tbody>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
         @foreach(var book in books)
         {
-            <tr>
-                <td>@book.Name</td>
-                <td>@book.Author</td>
-                <td>@string.Join(", ", book.Genres.Select(g => g.Name))</td>
-                <td>
-                    <a href="/bookedit/@book.Id" class="btn btn-secondary btn-sm">Edit</a>
-                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteBook(book.Id)">Delete</button>
-                </td>
-            </tr>
+            <div class="col" @key="book.Id">
+                <div class="card h-100">
+                    <img src="https://covers.openlibrary.org/b/isbn/@book.Isbn-L.jpg?default=false" alt="@book.Name" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" class="card-img-top" style="height: 300px; object-fit: contain;" />
+                    <div class="card-img-top align-items-center justify-content-center" style="height: 300px; background-color: #f0f0f0; display: none;">
+                        <span>No Cover</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@book.Name</h5>
+                        <p class="card-text">by @book.Author</p>
+                        <p class="card-text">@string.Join(", ", book.Genres.Select(g => g.Name))</p>
+                        <p class="card-text">Year Published: @book.YearPublished</p>
+                        <p class="card-text">ISBN: @book.Isbn</p>
+                        <div style="display:flex; justify-content:space-between; gap: 5px;">
+                        <a href="/bookedit/@book.Id" class="btn btn-primary btn-sm w-100">Edit</a>
+                        <button class="btn btn-danger btn-sm w-100" @onclick="() => DeleteBook(book.Id)">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
-    </tbody>
-    </table>
+    </div>
 }
 
 @code {
