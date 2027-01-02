@@ -26,4 +26,16 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapGet("/covers/{fileName}", async (string fileName, IHttpClientFactory httpClientFactory) =>
+{
+    var httpClient = httpClientFactory.CreateClient("BookApi");
+    var response = await httpClient.GetAsync($"covers/{Uri.EscapeDataString(fileName)}");
+    if (!response.IsSuccessStatusCode)
+    {
+        return Results.NotFound();
+    }
+    var picture = await response.Content.ReadAsByteArrayAsync();
+    return Results.File(picture, response.Content.Headers.ContentType?.ToString());
+});
+    
 app.Run();

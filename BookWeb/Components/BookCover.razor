@@ -23,11 +23,7 @@ else
             {
                 url = $"https://covers.openlibrary.org/b/isbn/{Isbn}-L.jpg?default=false";
             }
-            if (url == null)
-            {
-                return null;
-            }
-            return new Uri(HttpClientFactory.CreateClient("BookApi").BaseAddress!, url).ToString();
+            return url;
         }
     }
 
