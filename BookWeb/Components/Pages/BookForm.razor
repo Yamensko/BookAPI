@@ -1,7 +1,7 @@
 ﻿@page "/bookcreate"
 @page "/bookedit/{BookId:int}"
 @inject ILogger<BookForm> logger
-
+<PageTitle>@(BookId.HasValue ? "Edit Book" : "Add Book")</PageTitle>
 
 @if (BookId.HasValue)
 {
@@ -128,7 +128,7 @@ else
 
             if (response.IsSuccessStatusCode)
             {
-                NavigationManager.NavigateTo("/books");
+                NavigationManager.NavigateTo("/MyLibrary");
             }
             else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
             {
