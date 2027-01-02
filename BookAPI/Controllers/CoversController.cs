@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Cryptography;
+using Microsoft.AspNetCore.Mvc;
 namespace BookAPI.Controllers
 {
     [ApiController]
@@ -29,11 +30,15 @@ namespace BookAPI.Controllers
             {
                 Directory.CreateDirectory(uploadsFolder);
             }
-            var fileName = Guid.NewGuid() + extension;
+            var hash = await SHA256.HashDataAsync(file.OpenReadStream());
+            var fileName = Convert.ToHexString(hash) + extension;
             var filePath = Path.Combine(uploadsFolder, fileName);
-            using (var stream = new FileStream(filePath, FileMode.Create))
+            if (!System.IO.File.Exists(filePath))
             {
-                await file.CopyToAsync(stream);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
             }
             var coverUrl = $"/covers/{fileName}";
             return Ok(coverUrl);
