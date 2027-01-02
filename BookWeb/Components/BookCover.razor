@@ -1,0 +1,24 @@
+﻿@if (CoverUrl != null && !failed)
+{
+    <img src="@FullUrl" alt="@Title" class="card-img-top" style="height: 300px; object-fit:contain;" @onerror="() => failed = true" />
+}
+else
+{
+    <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 300px; background-color: #f0f0f0;">
+        <span>No Cover</span>
+    </div>
+}
+
+@code {
+    [Parameter] public string? CoverUrl { get; set; }
+    [Parameter] public string? Title { get; set; }
+
+    private string FullUrl => new Uri(HttpClientFactory.CreateClient("BookApi").BaseAddress!, CoverUrl).ToString();
+
+    private bool failed;
+
+    protected override void OnParametersSet()
+    {
+        failed = false;
+    }
+}

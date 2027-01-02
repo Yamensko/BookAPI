@@ -61,6 +61,12 @@ else
         <InputNumber class="form-control" @bind-Value="book.YearPublished" />
     </div>
 
+    <div class="mb-3">
+        <label>Cover</label>
+        <BookCover CoverUrl="@book.CoverUrl" Title="@book.Name" />
+        <InputFile class="form-control" accept="image/*" OnChange="UploadCover" />
+    </div>
+
     <button type="submit" class="btn btn-primary">Save</button>
 </EditForm>
 
@@ -167,7 +173,10 @@ else
             book.Name = found.Title;
             book.Author = found.Author ?? book.Author;
             book.YearPublished = found.Year ?? book.YearPublished;
-            book.CoverUrl = found.CoverUrl;
+            if (book.CoverUrl?.StartsWith("/covers/") != true)
+            {
+                book.CoverUrl = found.CoverUrl;
+            }
         }
         catch (HttpRequestException e)
         {
@@ -177,6 +186,47 @@ else
         finally
         {
             isLookingUp = false;
+        }
+    }
+
+    private async Task UploadCover(InputFileChangeEventArgs e)
+    {
+        errorMessage = null;
+        var file = e.File;
+        if (file == null)
+        {
+            return;
+        }
+        if (!file.ContentType.StartsWith("image/"))
+        {
+            errorMessage = "Please choose a picture.";
+            return;
+        }
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
+        {
+            var picture = await file.RequestImageFileAsync("image/jpeg", 800, 1200);
+            using var content = new MultipartFormDataContent();
+            using var streamContent = new StreamContent(picture.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024));
+            content.Add(streamContent, "file", "Cover.jpg");
+            var response = await httpClient.PostAsync("api/covers", content);
+            if (response.IsSuccessStatusCode)
+            {
+                book.CoverUrl = await response.Content.ReadAsStringAsync();
+            }
+            else
+            {
+                errorMessage = "Could not upload the cover. Status: " + response.StatusCode;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not reach the API. The cover was not uploaded.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Reading the cover picture failed");
+            errorMessage = "This picture could not be read. Please try another one.";
         }
     }
 }
