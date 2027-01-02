@@ -67,7 +67,7 @@ else
         <InputFile class="form-control" accept="image/*" OnChange="UploadCover" />
     </div>
 
-    <button type="submit" class="btn btn-primary">Save</button>
+    <button type="submit" class="btn btn-primary" disabled="@isUploading">Save</button>
 </EditForm>
 
 @if (errorMessage != null)
@@ -80,6 +80,7 @@ else
     private string? errorMessage;
     private string? lookUpMessage;
     private bool isLookingUp;
+    private bool isUploading;
     [Parameter]
     public int? BookId { get; set; }
     private List<Genre> genres = new ();
@@ -203,6 +204,7 @@ else
             return;
         }
         var httpClient = HttpClientFactory.CreateClient("BookApi");
+        isUploading = true;
         try
         {
             var picture = await file.RequestImageFileAsync("image/jpeg", 800, 1200);
@@ -227,6 +229,10 @@ else
         {
             logger.LogError(ex, "Reading the cover picture failed");
             errorMessage = "This picture could not be read. Please try another one.";
+        }
+        finally
+        {
+            isUploading = false;
         }
     }
 }
