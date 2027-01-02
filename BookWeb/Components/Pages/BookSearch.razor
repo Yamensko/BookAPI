@@ -1,4 +1,5 @@
 ﻿@page "/booksearch"
+@inject ILogger<BookSearch> logger
 
 <h3>Book Search</h3>
 <form @onsubmit="SearchBooks">
@@ -18,6 +19,10 @@
 }
 else if (searchResults.Count > 0)
 {
+    @if (addMessage != null)
+    {
+        <p class="alert alert-info">@addMessage</p>
+    }
     <div class="row row-cols-2 row-cols-md-4 g-3">
         @foreach (var book in searchResults)
         {
@@ -38,6 +43,7 @@ else if (searchResults.Count > 0)
                         <p class="card-text">by @book.Author</p>
                         <p class="card-text">Year Published: @book.Year</p>
                         <p class="card-text">ISBN: @book.Isbn</p>
+                        <button type="button" class="btn btn-outline-primary" @onclick="() => AddToLibrary(book)">Add</button>
                     </div>
                 </div>
             </div>
@@ -51,6 +57,7 @@ else if (hasSearched && errorMessage == null)
 
 @code{
     private string? errorMessage;
+    private string? addMessage;
     private string searchText = "";
     private List<BookSearchResult> searchResults = new List<BookSearchResult>();
     private bool isLoading = false;
@@ -77,6 +84,41 @@ else if (hasSearched && errorMessage == null)
         {
             isLoading = false;
             hasSearched = true;
+        }
+    }
+
+    private async Task AddToLibrary(BookSearchResult book)
+    {
+        addMessage = null;
+        errorMessage = null;
+        var newBook = new Book
+        {
+            Name = book.Title,
+            Author = book.Author ?? "Unknown Author",
+            YearPublished = book.Year ?? 0,
+            Isbn = book.Isbn ?? "",
+        };
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
+        {
+            var response = await httpClient.PostAsJsonAsync("api/books", newBook);
+            if (response.IsSuccessStatusCode)
+            {
+                addMessage = "Added to your library.";
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                addMessage = "This book is already in your library.";
+            }
+            else
+            {
+                addMessage = "Could not add this book";
+            }
+        }
+        catch (HttpRequestException e)
+        {
+            logger.LogError(e, "Could not add book {ISBN}", book.Isbn);
+            errorMessage = "Could not reach the API. The book was not added.";
         }
     }
 }
