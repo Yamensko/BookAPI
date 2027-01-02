@@ -166,6 +166,7 @@ else
             book.Name = found.Title;
             book.Author = found.Author ?? book.Author;
             book.YearPublished = found.Year ?? book.YearPublished;
+            book.CoverUrl = found.CoverUrl;
         }
         catch (HttpRequestException e)
         {

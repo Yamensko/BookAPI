@@ -45,6 +45,7 @@ namespace BookAPI.Controllers
             existingBook.YearPublished = updated.YearPublished;
             existingBook.Isbn = updated.Isbn;
             existingBook.IsAvailable = updated.IsAvailable;
+            existingBook.CoverUrl = updated.CoverUrl;
             await _context.SaveChangesAsync();
             return Ok(existingBook);
         }
