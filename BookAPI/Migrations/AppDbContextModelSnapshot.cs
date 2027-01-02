@@ -65,7 +65,7 @@ namespace BookAPI.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("YearPublished")
+                    b.Property<int?>("YearPublished")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

@@ -32,7 +32,10 @@ else
                         <h5 class="card-title">@book.Name</h5>
                         <p class="card-text">by @book.Author</p>
                         <p class="card-text">@string.Join(", ", book.Genres.Select(g => g.Name))</p>
-                        <p class="card-text">Year Published: @book.YearPublished</p>
+                        @if (book.YearPublished != null)
+                        {
+                            <p class="card-text">Year Published: @book.YearPublished</p>
+                        }
                         <p class="card-text">ISBN: @book.Isbn</p>
                         <div style="display:flex; justify-content:space-between; gap: 5px;">
                         <a href="/bookedit/@book.Id" class="btn btn-primary btn-sm w-100">Edit</a>

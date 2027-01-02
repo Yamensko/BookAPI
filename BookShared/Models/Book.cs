@@ -16,7 +16,7 @@ namespace BookShared.Models
         public string Author { get; set; }
         public string? Description { get; set; }
         public List<Genre> Genres { get; set; } = new();
-        public int YearPublished { get; set; }
+        public int? YearPublished { get; set; }
         [Required]
         public string Isbn { get; set; }
         public bool IsAvailable { get; set; } = true;

@@ -95,7 +95,7 @@ else if (hasSearched && errorMessage == null)
         {
             Name = book.Title,
             Author = book.Author ?? "Unknown Author",
-            YearPublished = book.Year ?? 0,
+            YearPublished = book.Year,
             Isbn = book.Isbn ?? "",
             CoverUrl = book.CoverUrl,
         };
