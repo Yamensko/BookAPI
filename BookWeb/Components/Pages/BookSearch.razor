@@ -44,7 +44,14 @@ else if (searchResults.Count > 0)
                         <p class="card-text">by @book.Author</p>
                         <p class="card-text">Year Published: @book.Year</p>
                         <p class="card-text">ISBN: @book.Isbn</p>
-                        <button type="button" class="btn btn-outline-primary mt-auto" @onclick="() => AddToLibrary(book)">Add</button>
+                        @if (book.InLibrary)
+                        {
+                            <button type="button" class="btn btn-success mt-auto" disabled>In your library</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-outline-primary mt-auto" @onclick="() => AddToLibrary(book)">Add</button>
+                        }
                     </div>
                 </div>
             </div>
@@ -107,6 +114,7 @@ else if (hasSearched && errorMessage == null)
             if (response.IsSuccessStatusCode)
             {
                 addMessage = "Added to your library.";
+                book.InLibrary = true;
             }
             else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
             {

@@ -13,5 +13,6 @@ namespace BookShared.Models
         public string? Isbn { get; set; }
         public int? Year { get; set; }
         public string? CoverUrl { get; set; }
+        public bool InLibrary { get; set; }
     }
 }

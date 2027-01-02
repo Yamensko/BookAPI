@@ -1,6 +1,8 @@
-﻿using BookAPI.OpenLibrary;
+﻿using BookAPI.Data;
+using BookAPI.OpenLibrary;
 using BookShared.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookAPI.Controllers
 {
@@ -9,13 +11,15 @@ namespace BookAPI.Controllers
     public class SearchController : ControllerBase
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly AppDbContext _context;
 
-        public SearchController(IHttpClientFactory httpClientFactory)
+        public SearchController(IHttpClientFactory httpClientFactory, AppDbContext context)
         {
             _httpClientFactory = httpClientFactory;
+            _context = context;
         }
 
-        private static BookSearchResult ToSearchResult(OpenLibraryBook book)
+        private static BookSearchResult ToSearchResult(OpenLibraryBook book, HashSet<string> ownedIsbns)
         {
             return new BookSearchResult
             {
@@ -23,7 +27,8 @@ namespace BookAPI.Controllers
                 Author = book.AuthorNames?.FirstOrDefault(),
                 Isbn = book.Isbns?.FirstOrDefault(i => i.Length == 13) ?? book.Isbns?.FirstOrDefault(),
                 Year = book.FirstPublishYear,
-                CoverUrl = book.CoverId > 0 ? $"https://covers.openlibrary.org/b/id/{book.CoverId}-M.jpg" : null
+                CoverUrl = book.CoverId > 0 ? $"https://covers.openlibrary.org/b/id/{book.CoverId}-M.jpg" : null,
+                InLibrary = book.Isbns?.Any(ownedIsbns.Contains) ?? false
             };
         }
 
@@ -35,7 +40,8 @@ namespace BookAPI.Controllers
             try
             {
                 var response = await httpClient.GetFromJsonAsync<OpenLibraryResponse>(url) ?? new OpenLibraryResponse();
-                return Ok(response.Docs.Select(ToSearchResult).ToList());
+                var ownedIsbns = await _context.Books.Select(b => b.Isbn).ToHashSetAsync();
+                return Ok(response.Docs.Select(book => ToSearchResult(book, ownedIsbns)).ToList());
             }
             catch (HttpRequestException)
             {
