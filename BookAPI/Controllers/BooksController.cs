@@ -46,6 +46,8 @@ namespace BookAPI.Controllers
             existingBook.Isbn = updated.Isbn;
             existingBook.IsAvailable = updated.IsAvailable;
             existingBook.CoverUrl = updated.CoverUrl;
+            existingBook.OwnCoverUrl = updated.OwnCoverUrl;
+            existingBook.UseOwnCover = updated.UseOwnCover;
             await _context.SaveChangesAsync();
             return Ok(existingBook);
         }

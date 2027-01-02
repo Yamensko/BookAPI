@@ -21,5 +21,7 @@ namespace BookShared.Models
         public string Isbn { get; set; } = string.Empty;
         public bool IsAvailable { get; set; } = true;
         public string? CoverUrl { get; set; }
+        public string? OwnCoverUrl { get; set; }
+        public bool UseOwnCover { get; set; }
     }
 }

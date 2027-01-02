@@ -63,11 +63,26 @@ else
 
     <div class="mb-3">
         <label>Cover</label>
-        <BookCover CoverUrl="@book.CoverUrl" Title="@book.Name" />
-        <InputFile class="form-control" accept="image/*" OnChange="UploadCover" />
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-2">
+            <div class="col">
+                <BookCover CoverUrl="@book.CoverUrl" Isbn="@book.Isbn" Title="@book.Name" />
+                <p class="text-center mb-1">Open Library</p>
+                <button type="button" class="btn btn-outline-primary btn-sm w-100" disabled="@(!book.UseOwnCover)" @onclick="() => book.UseOwnCover = false">@(book.UseOwnCover ? "Use this" : "Selected")</button>
+            </div>
+            @if (book.OwnCoverUrl != null)
+            {
+                <div class="col">
+                    <BookCover CoverUrl="@book.OwnCoverUrl" Title="@book.Name" />
+                    <p class="text-center mb-1">Your picture</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm w-100" disabled="@book.UseOwnCover" @onclick="() => book.UseOwnCover = true">@(book.UseOwnCover ? "Selected" : "Use this")</button>
+                </div>
+            }
+        </div>
+        <label for="coverFile">Upload new cover</label>
+        <InputFile id="coverFile" class="form-control" accept="image/*" OnChange="UploadCover" />
     </div>
 
-    <button type="submit" class="btn btn-primary" disabled="@isUploading">Save</button>
+    <button type="submit" class="btn btn-primary" disabled="@isUploading">@(isUploading ? "Uploading..." : "Save")</button>
 </EditForm>
 
 @if (errorMessage != null)
@@ -174,10 +189,7 @@ else
             book.Name = found.Title;
             book.Author = found.Author ?? book.Author;
             book.YearPublished = found.Year ?? book.YearPublished;
-            if (book.CoverUrl?.StartsWith("/covers/") != true)
-            {
-                book.CoverUrl = found.CoverUrl;
-            }
+            book.CoverUrl = found.CoverUrl;
         }
         catch (HttpRequestException e)
         {
@@ -214,7 +226,8 @@ else
             var response = await httpClient.PostAsync("api/covers", content);
             if (response.IsSuccessStatusCode)
             {
-                book.CoverUrl = await response.Content.ReadAsStringAsync();
+                book.OwnCoverUrl = await response.Content.ReadAsStringAsync();
+                book.UseOwnCover = true;
             }
             else
             {

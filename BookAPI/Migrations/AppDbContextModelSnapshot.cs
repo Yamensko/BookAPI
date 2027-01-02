@@ -65,6 +65,12 @@ namespace BookAPI.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("OwnCoverUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("UseOwnCover")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("YearPublished")
                         .HasColumnType("int");
 

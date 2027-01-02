@@ -29,7 +29,7 @@ else if (searchResults.Count > 0)
         {
             <div class="col">
                 <div class="card h-100">
-                    <BookCover CoverUrl="@(book.CoverUrl ?? $"https://covers.openlibrary.org/b/isbn/{book.Isbn}-L.jpg?default=false")" Title="@book.Title" />
+                    <BookCover CoverUrl="@book.CoverUrl" Isbn="@book.Isbn" Title="@book.Title" />
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">@book.Title</h5>
                         <p class="card-text">by @book.Author</p>

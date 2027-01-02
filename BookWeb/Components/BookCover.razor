@@ -1,4 +1,4 @@
-﻿@if (CoverUrl != null && !failed)
+﻿@if (FullUrl != null && !failed)
 {
     <img src="@FullUrl" alt="@Title" class="card-img-top" style="height: 300px; object-fit:contain;" @onerror="() => failed = true" />
 }
@@ -11,9 +11,25 @@ else
 
 @code {
     [Parameter] public string? CoverUrl { get; set; }
+    [Parameter] public string? Isbn { get; set; }
     [Parameter] public string? Title { get; set; }
 
-    private string FullUrl => new Uri(HttpClientFactory.CreateClient("BookApi").BaseAddress!, CoverUrl).ToString();
+    private string? FullUrl
+    {
+        get
+        {
+            var url = CoverUrl;
+            if (url == null && !string.IsNullOrWhiteSpace(Isbn))
+            {
+                url = $"https://covers.openlibrary.org/b/isbn/{Isbn}-L.jpg?default=false";
+            }
+            if (url == null)
+            {
+                return null;
+            }
+            return new Uri(HttpClientFactory.CreateClient("BookApi").BaseAddress!, url).ToString();
+        }
+    }
 
     private bool failed;
 
