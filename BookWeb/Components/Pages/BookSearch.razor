@@ -1,0 +1,82 @@
+﻿@page "/booksearch"
+
+<h3>Book Search</h3>
+<form @onsubmit="SearchBooks">
+<input type="text" class="form-control mb-3" placeholder="Search by title, author or ISBN..." @bind="searchText" />
+    <button class="btn btn-primary mb-3" type="submit" disabled="@isLoading" >Search</button>
+</form>
+@if(errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if(isLoading)
+{
+    <p>Searching...</p>
+}
+else if (searchResults.Count > 0)
+{
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach (var book in searchResults)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if(book.CoverUrl != null)
+                    {
+                        <img src="@book.CoverUrl" alt="@book.Title" class="card-img-top" style="height: 300px; object-fit:contain;" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 300px; background-color: #f0f0f0;">
+                            <span>No Cover</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@book.Title</h5>
+                        <p class="card-text">by @book.Author</p>
+                        <p class="card-text">Year Published: @book.Year</p>
+                        <p class="card-text">ISBN: @book.Isbn</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (hasSearched && errorMessage == null)
+{
+    <p>No results found.</p>
+}
+
+@code{
+    private string? errorMessage;
+    private string searchText = "";
+    private List<BookSearchResult> searchResults = new List<BookSearchResult>();
+    private bool isLoading = false;
+    private bool hasSearched = false;
+    private async Task SearchBooks()
+    {
+        if (string.IsNullOrWhiteSpace(searchText) || searchText.Trim().Length < 3)
+        {
+            errorMessage = "Please type a search term with at least 3 characters.";
+            return;
+        }
+        isLoading = true;
+        searchResults.Clear();
+        errorMessage = null;
+        var httpClient = HttpClientFactory.CreateClient("BookApi");
+        try
+        {
+            searchResults = await httpClient.GetFromJsonAsync<List<BookSearchResult>>($"api/search?q={Uri.EscapeDataString(searchText)}") ?? new List<BookSearchResult>();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load the data from the API.";
+        } finally
+        {
+            isLoading = false;
+            hasSearched = true;
+        }
+    }
+}
