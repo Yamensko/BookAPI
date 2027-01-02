@@ -1,4 +1,5 @@
 ﻿@page "/books"
+@inject IJSRuntime js
 
 <h3>Books</h3>
 <a href="/bookcreate" class="btn btn-primary mb-3">Add Book</a>
@@ -62,6 +63,11 @@ else
 
     private async Task DeleteBook(int bookId)
     {
+        var confirmed = await js.InvokeAsync<bool>("confirm", "Do you really want to delete this book?");
+        if (!confirmed)
+        {
+            return;
+        }
         errorMessage = null;
         var httpClient = HttpClientFactory.CreateClient("BookApi");
         try
